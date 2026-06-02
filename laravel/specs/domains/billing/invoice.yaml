@@ -1,0 +1,47 @@
+entity: Invoice
+
+table: invoices
+
+database:
+  soft_deletes: true
+  timestamps: true
+  uuid: true
+
+fields:
+  - name: number
+    type: string
+    unique: true
+    validation: required|string|max:50|unique:invoices,number
+
+  - name: amount
+    type: decimal
+    validation: required|numeric|min:0
+
+  - name: status
+    type: enum
+    enum:
+      - draft
+      - sent
+      - paid
+      - cancelled
+    validation: required|in:draft,sent,paid,cancelled
+
+  - name: issued_at
+    type: datetime
+    nullable: true
+
+relationships:
+  - type: belongsTo
+    model: User
+    foreign_key: user_id
+
+features:
+  controller: true
+  service: true
+  repository: true
+  requests: true
+  resource: true
+  migration: true
+  tests: true
+  factory: true
+  seeder: true

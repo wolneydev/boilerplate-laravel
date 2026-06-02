@@ -1,0 +1,19 @@
+<?php
+
+namespace {{ testUnitNamespace }};
+
+use {{ serviceNamespace }}\{{ serviceClass }};
+use {{ repositoryContractNamespace }}\{{ repositoryContractClass }};
+use Mockery;
+use Tests\TestCase;
+
+class {{ entity }}ServiceTest extends TestCase
+{
+    public function test_service_can_be_instantiated(): void
+    {
+        $repository = Mockery::mock({{ repositoryContractClass }}::class);
+        $service = new {{ serviceClass }}($repository);
+
+        $this->assertInstanceOf({{ serviceClass }}::class, $service);
+    }
+}

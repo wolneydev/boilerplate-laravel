@@ -1,0 +1,31 @@
+<?php
+
+namespace {{ testFeatureNamespace }};
+
+use App\Models\{{ entity }};
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class {{ entity }}ControllerTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_index_returns_paginated_list(): void
+    {
+        {{ entity }}::factory()->count(3)->create();
+
+        $response = $this->getJson('/api/{{ routePrefix }}');
+
+        $response->assertOk();
+    }
+
+    public function test_store_creates_record(): void
+    {
+        $payload = {{ entity }}::factory()->make()->toArray();
+
+        $response = $this->postJson('/api/{{ routePrefix }}', $payload);
+
+        $response->assertCreated();
+        $this->assertDatabaseHas('{{ table }}', ['id' => $response->json('data.id')]);
+    }
+}

@@ -1,0 +1,37 @@
+entity: User
+
+table: users
+
+database:
+  soft_deletes: true
+  timestamps: true
+  uuid: false
+
+fields:
+  - name: name
+    type: string
+    validation: required|string|max:255
+
+  - name: email
+    type: string
+    unique: true
+    validation: required|email|unique:users,email
+
+  - name: birth_date
+    type: date
+    nullable: true
+
+relationships:
+  - type: belongsTo
+    model: Company
+
+features:
+  controller: true
+  service: true
+  repository: true
+  requests: true
+  resource: true
+  migration: false
+  tests: true
+  factory: true
+  seeder: false

@@ -1,0 +1,4 @@
+        $this->app->bind(
+            {{ repositoryContractNamespace }}\{{ repositoryContractClass }}::class,
+            {{ repositoryNamespace }}\{{ repositoryClass }}::class
+        );

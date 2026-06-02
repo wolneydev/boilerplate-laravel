@@ -1,0 +1,37 @@
+entity: Payment
+
+table: payments
+
+database:
+  soft_deletes: false
+  timestamps: true
+  uuid: false
+
+fields:
+  - name: amount
+    type: decimal
+    validation: required|numeric|min:0.01
+
+  - name: method
+    type: string
+    validation: required|string|max:50
+
+  - name: paid_at
+    type: datetime
+    nullable: true
+
+relationships:
+  - type: belongsTo
+    model: Invoice
+    foreign_key: invoice_id
+
+features:
+  controller: true
+  service: true
+  repository: true
+  requests: true
+  resource: true
+  migration: true
+  tests: true
+  factory: true
+  seeder: true

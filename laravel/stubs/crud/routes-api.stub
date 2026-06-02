@@ -1,0 +1,7 @@
+Route::prefix('{{ routePrefix }}')->name('{{ routeName }}.')->group(function () {
+    Route::get('/', [{{ controllerNamespace }}\{{ controllerClass }}::class, 'index'])->name('index');
+    Route::post('/', [{{ controllerNamespace }}\{{ controllerClass }}::class, 'store'])->name('store');
+    Route::get('/{{ routeParameter }}', [{{ controllerNamespace }}\{{ controllerClass }}::class, 'show'])->name('show');
+    Route::put('/{{ routeParameter }}', [{{ controllerNamespace }}\{{ controllerClass }}::class, 'update'])->name('update');
+    Route::delete('/{{ routeParameter }}', [{{ controllerNamespace }}\{{ controllerClass }}::class, 'destroy'])->name('destroy');
+});

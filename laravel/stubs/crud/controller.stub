@@ -1,0 +1,49 @@
+<?php
+
+namespace {{ controllerNamespace }};
+
+use App\Http\Controllers\Controller;
+use {{ requestNamespace }}\Store{{ entity }}Request;
+use {{ requestNamespace }}\Update{{ entity }}Request;
+use {{ resourceNamespace }}\{{ resourceClass }};
+use {{ serviceNamespace }}\{{ serviceClass }};
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+
+class {{ controllerClass }} extends Controller
+{
+    public function __construct(
+        private readonly {{ serviceClass }} $service,
+    ) {}
+
+    public function index(): AnonymousResourceCollection
+    {
+        return {{ resourceClass }}::collection($this->service->paginate());
+    }
+
+    public function store(Store{{ entity }}Request $request): JsonResponse
+    {
+        $model = $this->service->create($request->validated());
+
+        return (new {{ resourceClass }}($model))
+            ->response()
+            ->setStatusCode(201);
+    }
+
+    public function show(int $id): {{ resourceClass }}
+    {
+        return new {{ resourceClass }}($this->service->findOrFail($id));
+    }
+
+    public function update(Update{{ entity }}Request $request, int $id): {{ resourceClass }}
+    {
+        return new {{ resourceClass }}($this->service->update($id, $request->validated()));
+    }
+
+    public function destroy(int $id): JsonResponse
+    {
+        $this->service->delete($id);
+
+        return response()->json(null, 204);
+    }
+}

@@ -1,0 +1,34 @@
+entity: Role
+
+table: roles
+
+database:
+  soft_deletes: false
+  timestamps: true
+  uuid: false
+
+fields:
+  - name: name
+    type: string
+    unique: true
+    validation: required|string|max:100|unique:roles,name
+
+  - name: slug
+    type: string
+    unique: true
+    validation: required|string|max:100|unique:roles,slug
+
+  - name: description
+    type: text
+    nullable: true
+
+features:
+  controller: true
+  service: true
+  repository: true
+  requests: true
+  resource: true
+  migration: true
+  tests: true
+  factory: true
+  seeder: true

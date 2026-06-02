@@ -1,0 +1,45 @@
+<?php
+
+namespace {{ serviceNamespace }};
+
+use App\Models\{{ entity }};
+use {{ repositoryContractNamespace }}\{{ repositoryContractClass }};
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+
+class {{ serviceClass }}
+{
+    public function __construct(
+        private readonly {{ repositoryContractClass }} $repository,
+    ) {}
+
+    public function paginate(int $perPage = 15): LengthAwarePaginator
+    {
+        return $this->repository->paginate($perPage);
+    }
+
+    public function findOrFail(int $id): {{ entity }}
+    {
+        return $this->repository->findOrFail($id);
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    public function create(array $data): {{ entity }}
+    {
+        return $this->repository->create($data);
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    public function update(int $id, array $data): {{ entity }}
+    {
+        return $this->repository->update($id, $data);
+    }
+
+    public function delete(int $id): void
+    {
+        $this->repository->delete($id);
+    }
+}

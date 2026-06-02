@@ -1,0 +1,14 @@
+<?php
+
+namespace {{ seederNamespace }};
+
+use App\Models\{{ entity }};
+use Illuminate\Database\Seeder;
+
+class {{ seederClass }} extends Seeder
+{
+    public function run(): void
+    {
+        {{ entity }}::factory()->count(10)->create();
+    }
+}
