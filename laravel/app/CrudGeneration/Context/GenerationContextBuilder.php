@@ -48,7 +48,6 @@ class GenerationContextBuilder
             'testUnitNamespace' => "Tests\\Unit\\{$domainStudly}",
             'routeName' => $spec->routeName(),
             'routePrefix' => $spec->routePrefix(),
-            'routeParameter' => Str::singular(str_replace('_', '-', $spec->table)),
             'migrationClass' => 'Create'.Str::studly($spec->table).'Table',
             'migrationFile' => date('Y_m_d_His').'_create_'.$spec->table.'_table.php',
             'fields' => $spec->fields,
@@ -179,6 +178,7 @@ class GenerationContextBuilder
     private function buildMigrationFields(SpecDefinition $spec): string
     {
         $lines = [];
+        $belongsToForeignKeys = $this->belongsToForeignKeys($spec);
 
         if ($spec->usesUuid()) {
             $lines[] = "            \$table->uuid('id')->primary();";
@@ -187,7 +187,18 @@ class GenerationContextBuilder
         }
 
         foreach ($spec->fields as $field) {
+            if (in_array($field->name, $belongsToForeignKeys, true)) {
+                continue;
+            }
+
             $lines[] = '            '.$this->migrationColumn($field).';';
+        }
+
+        foreach ($spec->relationships as $relationship) {
+            if ($relationship->type === 'belongsTo') {
+                $fk = $relationship->foreignKey ?? Str::snake($relationship->model).'_id';
+                $lines[] = '            '.$this->belongsToMigrationColumn($spec, $fk, $relationship).';';
+            }
         }
 
         if ($spec->usesTimestamps()) {
@@ -198,14 +209,50 @@ class GenerationContextBuilder
             $lines[] = '            $table->softDeletes();';
         }
 
+        return implode("\n", $lines);
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function belongsToForeignKeys(SpecDefinition $spec): array
+    {
+        $keys = [];
+
         foreach ($spec->relationships as $relationship) {
             if ($relationship->type === 'belongsTo') {
-                $fk = $relationship->foreignKey ?? Str::snake($relationship->model).'_id';
-                $lines[] = "            \$table->foreignId('{$fk}')->nullable()->constrained()->nullOnDelete();";
+                $keys[] = $relationship->foreignKey ?? Str::snake($relationship->model).'_id';
             }
         }
 
-        return implode("\n", $lines);
+        return $keys;
+    }
+
+    private function belongsToMigrationColumn(
+        SpecDefinition $spec,
+        string $foreignKey,
+        RelationshipDefinition $relationship,
+    ): string {
+        $field = $this->fieldByName($spec, $foreignKey);
+        $table = Str::snake(Str::pluralStudly($relationship->model));
+        $column = "\$table->foreignId('{$foreignKey}')";
+
+        if ($field?->nullable ?? false) {
+            $column .= '->nullable()';
+        }
+
+        return $column."->constrained('{$table}')".($field?->nullable ?? false ? '->nullOnDelete()' : '');
+    }
+
+    private function fieldByName(SpecDefinition $spec, string $name): ?FieldDefinition
+    {
+        foreach ($spec->fields as $field) {
+            if ($field->name === $name) {
+                return $field;
+            }
+        }
+
+        return null;
     }
 
     private function migrationColumn(FieldDefinition $field): string

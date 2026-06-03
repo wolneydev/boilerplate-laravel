@@ -225,7 +225,7 @@ class CrudGenerator
             $updatedBlock = $block === '' ? "\n{$binding}\n" : "{$block}\n{$binding}";
             $updated = (string) preg_replace(
                 '/'.preg_quote($marker, '/').'.*?'.preg_quote($endMarker, '/').'/s',
-                "{$marker}{$updatedBlock}{$endMarker}",
+                "{$marker}\n{$updatedBlock}\n        {$endMarker}",
                 $existing,
                 1
             );

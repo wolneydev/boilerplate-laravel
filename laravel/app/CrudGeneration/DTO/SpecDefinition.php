@@ -64,6 +64,6 @@ readonly class SpecDefinition
 
     public function routePrefix(): string
     {
-        return $this->domain.'/'.str($this->table)->replace('_', '-');
+        return str($this->table)->replace('_', '-')->toString();
     }
 }

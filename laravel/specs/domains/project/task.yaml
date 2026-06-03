@@ -1,0 +1,39 @@
+entity: Task
+table: tasks
+
+database:
+  soft_deletes: true
+  timestamps: true
+  uuid: false
+
+fields:
+  - name: project_id
+    type: integer
+    references: projects
+    nullable: false
+    validation: required|exists:projects,id
+
+  - name: name
+    type: string
+    validation: required|string|max:255
+
+  - name: completed_at
+    type: datetime
+    nullable: true
+    validation: nullable|date
+
+relationships:
+  - type: belongsTo
+    model: Project
+    foreign_key: project_id
+
+features:
+  controller: true
+  service: true
+  repository: true
+  requests: true
+  resource: true
+  migration: true
+  tests: true
+  factory: true
+  seeder: false
