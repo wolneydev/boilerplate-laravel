@@ -1,0 +1,102 @@
+entity: AuditLog
+
+table: audit_logs
+
+database:
+  soft_deletes: false
+  timestamps: true
+  uuid: false
+
+fields:
+  - name: auditable_type
+    type: string
+    nullable: true
+    validation: nullable|string|max:255
+
+  - name: auditable_id
+    type: bigint
+    nullable: true
+    validation: nullable|integer
+
+  - name: user_id
+    type: bigint
+    nullable: true
+    validation: nullable|integer|exists:users,id
+
+  - name: action
+    type: string
+    validation: required|string|max:50
+
+  - name: method
+    type: string
+    validation: required|string|max:10
+
+  - name: route_name
+    type: string
+    nullable: true
+    validation: nullable|string|max:255
+
+  - name: route_path
+    type: string
+    validation: required|string|max:500
+
+  - name: ip_address
+    type: string
+    nullable: true
+    validation: nullable|ip
+
+  - name: user_agent
+    type: text
+    nullable: true
+    validation: nullable|string
+
+  - name: request_payload
+    type: json
+    nullable: true
+    validation: nullable|array
+
+  - name: response_payload
+    type: json
+    nullable: true
+    validation: nullable|array
+
+  - name: old_values
+    type: json
+    nullable: true
+    validation: nullable|array
+
+  - name: new_values
+    type: json
+    nullable: true
+    validation: nullable|array
+
+  - name: status_code
+    type: integer
+    nullable: true
+    validation: nullable|integer
+
+  - name: execution_time_ms
+    type: integer
+    nullable: true
+    validation: nullable|integer
+
+  - name: metadata
+    type: json
+    nullable: true
+    validation: nullable|array
+
+relationships:
+  - type: belongsTo
+    model: User
+    foreign_key: user_id
+
+features:
+  controller: true
+  service: true
+  repository: true
+  requests: true
+  resource: true
+  migration: true
+  tests: true
+  factory: true
+  seeder: false
