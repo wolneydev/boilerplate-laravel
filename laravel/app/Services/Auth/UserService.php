@@ -1,15 +1,15 @@
 <?php
 
-namespace App\Services\Project;
+namespace App\Services\Auth;
 
-use App\Models\Task;
-use App\Repositories\Contracts\TaskRepositoryInterface;
+use App\Models\User;
+use App\Repositories\Contracts\UserRepositoryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
-class TaskService
+class UserService
 {
     public function __construct(
-        private readonly TaskRepositoryInterface $repository,
+        private readonly UserRepositoryInterface $repository,
     ) {}
 
     public function paginate(int $perPage = 15): LengthAwarePaginator
@@ -17,7 +17,7 @@ class TaskService
         return $this->repository->paginate($perPage);
     }
 
-    public function findOrFail(int $id): Task
+    public function findOrFail(int $id): User
     {
         return $this->repository->findOrFail($id);
     }
@@ -25,7 +25,7 @@ class TaskService
     /**
      * @param  array<string, mixed>  $data
      */
-    public function create(array $data): Task
+    public function create(array $data): User
     {
         return $this->repository->create($data);
     }
@@ -33,7 +33,7 @@ class TaskService
     /**
      * @param  array<string, mixed>  $data
      */
-    public function update(int $id, array $data): Task
+    public function update(int $id, array $data): User
     {
         return $this->repository->update($id, $data);
     }

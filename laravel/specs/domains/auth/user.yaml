@@ -17,13 +17,13 @@ fields:
     unique: true
     validation: required|email|unique:users,email
 
+  - name: password
+    type: string
+    validation: required|string|min:8
+
   - name: birth_date
     type: date
     nullable: true
-
-relationships:
-  - type: belongsTo
-    model: Company
 
 features:
   controller: true

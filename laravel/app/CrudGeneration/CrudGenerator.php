@@ -216,21 +216,24 @@ class CrudGenerator
         $endMarker = '// </auto-generated>';
         $existing = File::get($providerPath);
 
-        if (str_contains($existing, $binding)) {
+        if (str_contains($existing, $context['repositoryContractClass'].'::class')) {
             return ['action' => 'skipped', 'path' => $providerPath];
         }
 
-        if (preg_match('/'.preg_quote($marker, '/').'(.*?)'.preg_quote($endMarker, '/').'/s', $existing, $matches)) {
+        $updated = $this->appendUseStatements($existing, [
+            "use {$context['repositoryContractNamespace']}\\{$context['repositoryContractClass']};",
+            "use {$context['repositoryNamespace']}\\{$context['repositoryClass']};",
+        ]);
+
+        if (preg_match('/'.preg_quote($marker, '/').'(.*?)'.preg_quote($endMarker, '/').'/s', $updated, $matches)) {
             $block = trim($matches[1]);
             $updatedBlock = $block === '' ? "\n{$binding}\n" : "{$block}\n{$binding}";
             $updated = (string) preg_replace(
                 '/'.preg_quote($marker, '/').'.*?'.preg_quote($endMarker, '/').'/s',
                 "{$marker}\n{$updatedBlock}\n        {$endMarker}",
-                $existing,
+                $updated,
                 1
             );
-        } else {
-            $updated = $existing;
         }
 
         if ($dryRun) {
@@ -240,5 +243,34 @@ class CrudGenerator
         File::put($providerPath, $updated);
 
         return ['action' => 'merged', 'path' => $providerPath];
+    }
+
+    /**
+     * @param  list<string>  $useStatements
+     */
+    private function appendUseStatements(string $content, array $useStatements): string
+    {
+        foreach ($useStatements as $useStatement) {
+            if (str_contains($content, $useStatement)) {
+                continue;
+            }
+
+            if (preg_match_all('/^use .+;$/m', $content, $matches, PREG_OFFSET_CAPTURE)) {
+                $lastMatch = end($matches[0]);
+                $insertPos = $lastMatch[1] + strlen($lastMatch[0]);
+                $content = substr($content, 0, $insertPos)."\n".$useStatement.substr($content, $insertPos);
+
+                continue;
+            }
+
+            $content = (string) preg_replace(
+                '/(namespace App\\\\Providers;\n\n)/',
+                '$1'.$useStatement."\n",
+                $content,
+                1
+            );
+        }
+
+        return $content;
     }
 }

@@ -2,28 +2,28 @@
 
 namespace App\Repositories\Eloquent;
 
-use App\Models\Task;
-use App\Repositories\Contracts\TaskRepositoryInterface;
+use App\Models\User;
+use App\Repositories\Contracts\UserRepositoryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
-class TaskRepository implements TaskRepositoryInterface
+class UserRepository implements UserRepositoryInterface
 {
     public function paginate(int $perPage = 15): LengthAwarePaginator
     {
-        return Task::query()->latest()->paginate($perPage);
+        return User::query()->latest()->paginate($perPage);
     }
 
-    public function findOrFail(int $id): Task
+    public function findOrFail(int $id): User
     {
-        return Task::query()->findOrFail($id);
+        return User::query()->findOrFail($id);
     }
 
-    public function create(array $data): Task
+    public function create(array $data): User
     {
-        return Task::query()->create($data);
+        return User::query()->create($data);
     }
 
-    public function update(int $id, array $data): Task
+    public function update(int $id, array $data): User
     {
         $model = $this->findOrFail($id);
         $model->update($data);

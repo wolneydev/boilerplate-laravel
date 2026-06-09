@@ -166,7 +166,15 @@ class GenerationContextBuilder
 
             if ($mode === 'update') {
                 $rules = str_replace('required|', 'sometimes|', $rules);
-                $rules = preg_replace('/unique:([^,]+),([^,|]+)/', 'unique:$1,$2,{{id}}', $rules) ?? $rules;
+
+                if (preg_match('/unique:([^,|]+),([^,|]+)/', $rules, $matches)) {
+                    $rulesWithoutUnique = preg_replace('/\|?unique:[^|]+/', '', $rules) ?? $rules;
+                    $rulesWithoutUnique = rtrim($rulesWithoutUnique, '|');
+                    $prefix = $rulesWithoutUnique === '' ? '' : "{$rulesWithoutUnique}|";
+                    $lines[] = "            '{$field->name}' => '{$prefix}unique:{$matches[1]},{$matches[2]},'.\$this->route('id'),";
+
+                    continue;
+                }
             }
 
             $lines[] = "            '{$field->name}' => '{$rules}',";

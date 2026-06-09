@@ -3,7 +3,6 @@
 namespace Tests\Feature\Audit;
 
 use App\Models\AuditLog;
-use App\Models\Project;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -12,35 +11,38 @@ class ModelAuditListenerTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_project_create_persists_audit_log_after_request(): void
+    public function test_user_create_persists_audit_log_after_request(): void
     {
-        $payload = Project::factory()->make()->toArray();
+        $payload = array_merge(
+            User::factory()->make()->only(['name', 'email']),
+            ['password' => 'password'],
+        );
 
-        $this->postJson('/api/projects', $payload)->assertCreated();
+        $this->postJson('/api/users', $payload)->assertCreated();
 
-        $project = Project::query()->first();
+        $user = User::query()->first();
 
         $this->assertDatabaseHas('audit_logs', [
-            'auditable_type' => Project::class,
-            'auditable_id' => $project->id,
+            'auditable_type' => User::class,
+            'auditable_id' => $user->id,
             'action' => 'created',
             'method' => 'POST',
-            'route_path' => 'api/projects',
+            'route_path' => 'api/users',
         ]);
     }
 
-    public function test_project_update_records_changed_fields_only(): void
+    public function test_user_update_records_changed_fields_only(): void
     {
-        $project = Project::factory()->create(['name' => 'Before']);
+        $user = User::factory()->create(['name' => 'Before']);
 
-        $this->putJson("/api/projects/{$project->id}", [
+        $this->putJson("/api/users/{$user->id}", [
             'name' => 'After',
-            'deadline_date' => $project->deadline_date?->toDateString(),
+            'email' => $user->email,
         ])->assertOk();
 
         $audit = AuditLog::query()
             ->where('action', 'updated')
-            ->where('auditable_id', $project->id)
+            ->where('auditable_id', $user->id)
             ->first();
 
         $this->assertNotNull($audit);
@@ -49,14 +51,14 @@ class ModelAuditListenerTest extends TestCase
         $this->assertContains('name', $audit->metadata['changed']);
     }
 
-    public function test_soft_delete_records_deleted_action(): void
+    public function test_delete_records_deleted_action(): void
     {
-        $project = Project::factory()->create();
+        $user = User::factory()->create();
 
-        $this->deleteJson("/api/projects/{$project->id}")->assertOk();
+        $this->deleteJson("/api/users/{$user->id}")->assertNoContent();
 
         $this->assertDatabaseHas('audit_logs', [
-            'auditable_id' => $project->id,
+            'auditable_id' => $user->id,
             'action' => 'deleted',
         ]);
     }
